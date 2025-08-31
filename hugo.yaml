@@ -1,0 +1,16 @@
+baseURL: "http://example.org/"
+languageCode: "en-us"
+title: "My Tech Blog"
+theme: "PaperMod"
+
+params:
+  homeInfoParams:
+    Title: "Hi there 👋"
+    Content: >
+      Welcome to my blog on Azure, DevOps, and Cloud Engineering.
+
+  socialIcons:
+    - name: "github"
+      url: "https://github.com/mathwro"
+    - name: "linkedin"
+      url: "https://linkedin.com/in/mathias-wrobel"

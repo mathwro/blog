@@ -1,0 +1,11 @@
+# Hugo build
+/public/
+/resources/
+/hugo_stats.json
+/.hugo_build.lock
+
+# Logs
+*.log
+
+# Node (if you ever use npm for markdownlint locally)
+node_modules/

@@ -1,0 +1,13 @@
+matrix:
+- name: Markdown
+  aspell:
+    lang: en
+    ignore-case: true
+    d: en_US
+  dictionary:
+    wordlists:
+      - .wordlist.txt
+  sources:
+    - "**/*.md"
+    - "!themes/**"
+    - "!public/**"

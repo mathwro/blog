@@ -1,0 +1,80 @@
+name: Validate Hugo Blog
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: 'latest'
+          extended: true
+
+      # 🔹 Markdown lint (warn only)
+      - name: Lint Markdown
+        id: markdownlint
+        continue-on-error: true
+        run: |
+          npx markdownlint-cli2 **/*.md '!themes/**' '!public/**' || echo "Markdown lint errors" > markdownlint.log
+
+      # 🔹 Spell check (warn only)
+      - name: Spell Check
+        id: spellcheck
+        continue-on-error: true
+        run: |
+          spellcheck-github-actions -c .spellcheck.yml || echo "Spellcheck errors" > spellcheck.log
+
+      # 🔹 Build Hugo (fail workflow if broken)
+      - name: Build Hugo
+        id: hugobuild
+        run: hugo --minify --gc --verbose
+
+      # 🔹 Link check (fail workflow if broken)
+      - name: Check links
+        id: linkcheck
+        run: lychee --verbose --no-progress ./public || (echo "Link check errors" > links.log && exit 1)
+
+      # 🔹 Collect results
+      - name: Gather results
+        id: results
+        run: |
+          {
+            echo "### Validation Results"
+            echo ""
+            for log in markdownlint.log spellcheck.log links.log; do
+              if [ -f "$log" ]; then
+                echo "❌ ${log%.log}:"
+                cat $log
+                echo ""
+              else
+                echo "✅ ${log%.log} passed"
+              fi
+            done
+          } > summary.md
+
+      # 🔹 Post results as PR comment
+      - name: Comment PR
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('summary.md', 'utf8');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
